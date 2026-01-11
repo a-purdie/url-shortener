@@ -1,0 +1,9 @@
+**.git
+.firebaserc
+firebase.json
+**__pycache__
+terraform/
+pipelines/
+.gitignore
+*.pyc
+*.log
