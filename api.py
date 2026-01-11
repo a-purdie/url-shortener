@@ -1,0 +1,30 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel
+import string
+import secrets
+
+class LongURL(BaseModel):
+    url: str
+
+alphabet = string.ascii_letters + string.digits
+
+def generate_short_url():
+    return ''.join(secrets.choice(alphabet) for i in range(8))
+
+url_map = {}
+
+app = FastAPI()
+
+@app.post("/")
+async def create_record(long_url: LongURL):
+    short = generate_short_url()
+    url_map[short] = long_url.url
+    return short
+
+@app.get("/{short_url}")
+async def get_record(short_url):
+    if short_url in url_map:
+        return RedirectResponse(url_map[short_url])
+    else:
+        raise HTTPException(status_code=404, detail="URL not found")
