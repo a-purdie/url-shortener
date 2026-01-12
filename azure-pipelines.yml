@@ -4,7 +4,7 @@ pool:
   - Agent.Name -equals ubuntu-agent1
 
 variables:
-  - group: gcp_service_acccount_keys
+  - group: gcp_service_account_keys
 
 steps:
   - script: |
