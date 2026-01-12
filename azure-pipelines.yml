@@ -8,7 +8,7 @@ variables:
 
 steps:
   - script: |
-      echo '$(infrastructure-connection-key)' | base64 -d > $(Agent.TempDirectory)/gcp-key.json
+      echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
     displayName: 'Write GCP credentials'
   - task: TerraformTaskV4@4
     displayName: 'Terraform Init'
@@ -21,4 +21,4 @@ steps:
       backendGcpBucketName: 'url-shortener-state'
       backendGcpPrefix: 'test'
     env:
-      GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
+      GCP_KEY: $(infrastructure-connection-key)
