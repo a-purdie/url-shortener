@@ -8,7 +8,7 @@ variables:
 
 steps:
   - script: |
-      echo '$(infrastructure-connection-key)' > $(Agent.TempDirectory)/gcp-key.json
+      echo '$(infrastructure-connection-key)' | base64 -d > $(Agent.TempDirectory)/gcp-key.json
     displayName: 'Write GCP credentials'
   - task: TerraformTaskV4@4
     displayName: 'Terraform Init'
