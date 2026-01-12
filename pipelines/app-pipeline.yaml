@@ -1,0 +1,19 @@
+trigger:
+  branches:
+    include: main
+  paths:
+    exclude:
+      - /terraform/*
+      - /pipelines/*
+      - .dockerignore
+      - .firebaserc
+      - .gitignore
+      - Dockerfile
+      - firebase.json
+      - README.md
+
+jobs:
+ job:
+  displayName: "Build the app"
+  pool:
+    vmImage: 'ubuntu-latest'
