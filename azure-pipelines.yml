@@ -10,9 +10,12 @@ steps:
   - script: |
       echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
     displayName: 'Write GCP credentials'
+    env:
+      GCP_KEY: $(infrastructure-connection-key)
   - script: |
       cp $(Agent.TempDirectory)/gcp-key.json /home/galileo/cred.json
     displayName: "Display creds"
+
   - task: TerraformTaskV4@4
     displayName: 'Terraform Init'
     inputs:
