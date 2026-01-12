@@ -1,5 +1,3 @@
-trigger: none
-
 pool:
   name: DEFAULT
   demands:
@@ -11,6 +9,7 @@ steps:
     inputs:
       provider: 'gcp'
       command: 'init'
+      commandOptions: '-migrate-state'
       workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
       backendServiceGcp: 'infrastructure-connection'
       backendGcpBucketName: 'url-shortener-state'
