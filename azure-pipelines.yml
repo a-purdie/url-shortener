@@ -3,7 +3,13 @@ pool:
   demands:
   - Agent.Name -equals ubuntu-agent1
 
+variables:
+  - group: gcp_service_acccount_keys
+
 steps:
+  - script: |
+      echo '$(infrastructure-connection-key))' > $(Agent.TempDirectory)/gcp-key.json
+    displayName: 'Write GCP credentials'
   - task: TerraformTaskV4@4
     displayName: 'Terraform Init'
     inputs:
@@ -14,3 +20,5 @@ steps:
       backendServiceGcp: 'infrastructure-connection'
       backendGcpBucketName: 'url-shortener-state'
       backendGcpPrefix: 'test'
+    env:
+      GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
