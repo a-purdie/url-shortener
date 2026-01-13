@@ -18,6 +18,8 @@ steps:
   - script: |
       terraform init \
         -migrate-state \
+        -backend-config="bucket=url-shortener-state" \
+        -backend-config="prefix=test" \
         -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
     displayName: 'Terraform Init'
