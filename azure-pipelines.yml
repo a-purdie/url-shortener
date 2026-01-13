@@ -17,7 +17,8 @@ steps:
     displayName: "Display creds"
   - script: |
       terraform init \
-        -migrate-state \
+        -input=false \
+        -reconfigure \
         -backend-config="bucket=url-shortener-state" \
         -backend-config="prefix=test" \
         -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
