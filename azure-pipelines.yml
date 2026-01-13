@@ -16,7 +16,7 @@ steps:
       cp $(Agent.TempDirectory)/gcp-key.json /home/galileo/cred.json
     displayName: "Display creds"
   - script: |
-      terraform init \ 
+      terraform init \
         -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
     displayName: 'Terraform Init'
