@@ -1,0 +1,57 @@
+trigger:
+  branches:
+    include: main
+  paths:
+    exclude:
+      - /terraform/*
+      - /pipelines/*
+      - .dockerignore
+      - .firebaserc
+      - .gitignore
+      - Dockerfile
+      - firebase.json
+      - README.md
+
+variables:
+  - group: gcp_service_account_keys
+  - group: gcp_project_variables
+
+stages:
+  - stage: Authenticate
+    jobs:
+      - job: AuthenticateBuildAndPush
+        pool:
+          name: DEFAULT
+          demands:
+            - Agent.Name -equals ubuntu-agent1
+        steps:
+          - script: |
+              echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
+            displayName: CopyKeyToAgent
+            env:
+              GCP_KEY: $(app-connection-key)
+          - script: |
+                gcloud auth configure-docker $(region)-docker.pkg.dev
+            displayName: AuthArtifactRegistry
+            env:
+              GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
+          - script: |
+              docker build .
+              docker push $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest
+            workingDirectory: '$(System.DefaultWorkingDirectory)'
+            displayName: BuildAndPush
+      - job: DeployToCloudRun
+        pool:
+          name: DEFAULT
+          demands:
+            - Agent.Name -equals ubuntu-agent1
+        steps:
+          - script: |
+              echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
+            displayName: CopyKeyToAgent
+            env:
+              GCP_KEY: $(app-connection-key)
+          - script: |
+              gcloud run deploy url-shortener \
+                --image $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest \
+                --region $(region)
