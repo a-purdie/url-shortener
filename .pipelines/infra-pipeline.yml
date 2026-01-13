@@ -1,3 +1,10 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - terraform/*
 variables:
   - group: gcp_service_account_keys
 
