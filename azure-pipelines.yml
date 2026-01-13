@@ -24,7 +24,7 @@ steps:
     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
     displayName: 'Terraform Init'
     env:
-      GCP_KEY: $(infrastructure-connection-key)
+      GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
 
   # - task: TerraformTaskV4@4
   #   displayName: 'Terraform Init'
