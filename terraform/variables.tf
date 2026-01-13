@@ -14,6 +14,7 @@ variable "infra_pipeline_roles" {
     "roles/artifactregistry.admin",
     "roles/run.admin",
     "roles/datastore.owner",
+    "roles/storage.admin",
     "roles/iam.serviceAccountAdmin",
     "roles/iam.serviceAccountUser",
     "roles/resourcemanager.projectIamAdmin"
