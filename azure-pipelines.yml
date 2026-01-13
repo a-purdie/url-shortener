@@ -22,7 +22,7 @@ stages:
           - script: |
               terraform init \
                 -input=false \
-                -reconfigure \
+                -migrate-state \
                 -backend-config="bucket=url-shortener-state" \
                 -backend-config="prefix=test" \
                 -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
