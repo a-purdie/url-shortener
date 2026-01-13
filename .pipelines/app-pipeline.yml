@@ -1,6 +1,7 @@
 trigger:
   branches:
-    include: main
+    include: 
+      - main
   paths:
     exclude:
       - /terraform/*
