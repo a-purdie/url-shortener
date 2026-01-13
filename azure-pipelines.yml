@@ -27,6 +27,7 @@ stages:
                 -backend-config="prefix=test" \
                 -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
               terraform plan -input=false -out=tfplan
+            workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
   - stage: Apply
     jobs:
       - deployment: TerraformApply
