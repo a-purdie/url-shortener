@@ -43,6 +43,10 @@ stages:
             deploy:
               steps:
                 - script: |
+                    echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
+                  env: 
+                    GCP_KEY: $(infrastructure-connection-key)
+                - script: |
                     terraform apply -input=false -auto-approve tfplan
                   workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
                   displayName: 'Terraform Apply'
