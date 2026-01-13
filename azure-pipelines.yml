@@ -17,7 +17,6 @@ steps:
     displayName: "Display creds"
   - script: |
       terraform init \ 
-        -migrate-state \
         -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
     displayName: 'Terraform Init'
