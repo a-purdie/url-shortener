@@ -15,17 +15,21 @@ steps:
   - script: |
       cp $(Agent.TempDirectory)/gcp-key.json /home/galileo/cred.json
     displayName: "Display creds"
+  - script: |
+      terraform init \ 
+      -migrate-state \
+      -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
 
-  - task: TerraformTaskV4@4
-    displayName: 'Terraform Init'
-    inputs:
-      provider: 'gcp'
-      command: 'init'
-      commandOptions: '-migrate-state'
-      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-      backendServiceGcp: 'infrastructure-connection'
-      backendGcpBucketName: 'url-shortener-state'
-      backendGcpPrefix: 'test'
-    env:
-      GCP_KEY: $(infrastructure-connection-key)
-      GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
+  # - task: TerraformTaskV4@4
+  #   displayName: 'Terraform Init'
+  #   inputs:
+  #     provider: 'gcp'
+  #     command: 'init'
+  #     commandOptions: '-migrate-state -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"'
+  #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+  #     backendServiceGcp: 'infrastructure-connection'
+  #     backendGcpBucketName: 'url-shortener-state'
+  #     backendGcpPrefix: 'test'
+  #   env:
+  #     GCP_KEY: $(infrastructure-connection-key)
+  #     GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
