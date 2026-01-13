@@ -6,37 +6,42 @@ pool:
 variables:
   - group: gcp_service_account_keys
 
-steps:
-  - script: |
-      echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
-    displayName: 'Write GCP credentials'
-    env:
-      GCP_KEY: $(infrastructure-connection-key)
-  - script: |
-      cp $(Agent.TempDirectory)/gcp-key.json /home/galileo/cred.json
-    displayName: "Display creds"
-  - script: |
-      terraform init \
-        -input=false \
-        -reconfigure \
-        -backend-config="bucket=url-shortener-state" \
-        -backend-config="prefix=test" \
-        -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
-    workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-    displayName: 'Terraform Init'
-    env:
-      GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
-
-  # - task: TerraformTaskV4@4
-  #   displayName: 'Terraform Init'
-  #   inputs:
-  #     provider: 'gcp'
-  #     command: 'init'
-  #     commandOptions: '-migrate-state -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"'
-  #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-  #     backendServiceGcp: 'infrastructure-connection'
-  #     backendGcpBucketName: 'url-shortener-state'
-  #     backendGcpPrefix: 'test'
-  #   env:
-  #     GCP_KEY: $(infrastructure-connection-key)
-  #     GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
+stages:
+  - stage: Plan
+    jobs: 
+      - job: TerraformPlan
+        pool:
+          name: DEFAULT
+          demands:
+            - Agent.Name -equals ubuntu-agent1
+        steps: 
+          - script: |
+              echo "$GCP_KEY" | base64 -d > $(Agent.TempDirectory)/gcp-key.json
+            env: 
+              GCP_KEY: $(infrastructure-connection-key)
+          - script: |
+              terraform init \
+                -input=false \
+                -reconfigure \
+                -backend-config="bucket=url-shortener-state" \
+                -backend-config="prefix=test" \
+                -backend-config="credentials=$(Agent.TempDirectory)/gcp-key.json"
+              terraform plan -input=false -out=tfplan
+  - stage: Apply
+    jobs:
+      - deployment: TerraformApply
+        environment: 'Production'
+        pool:
+          name: DEFAULT
+          demands:
+            - Agent.Name -equals ubuntu-agent1
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    terraform apply -input=false -auto-approve tfplan
+                  workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+                  displayName: 'Terraform Apply'
+                  env:
+                    GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
