@@ -32,6 +32,7 @@ stages:
             env:
               GCP_KEY: $(app-connection-key)
           - script: |
+                gcloud auth activate-service-account --key-file=$(Agent.TempDirectory)/gcp-key.json
                 gcloud auth configure-docker $(region)-docker.pkg.dev
             displayName: AuthArtifactRegistry
             env:
@@ -53,6 +54,7 @@ stages:
             env:
               GCP_KEY: $(app-connection-key)
           - script: |
+              gcloud auth activate-service-account --key-file=$(Agent.TempDirectory)/gcp-key.json
               gcloud run deploy url-shortener \
                 --image $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest \
                 --region $(region)
