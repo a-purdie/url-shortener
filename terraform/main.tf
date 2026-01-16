@@ -76,6 +76,12 @@ resource "google_project_iam_member" "cloud_run_developer" {
   member = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
 }
 
+resource "google_project_iam_member" "artifact_registry_writer" {
+  project = var.project_id
+  role    = "roles/artifactregistry.writer"
+  member  = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
+}
+
 # Creates a service account for the infrastructure pipeline that's 
 # allowed to make infrastructure changes to the artifact registry, 
 # cloud run, firestore, etc.
