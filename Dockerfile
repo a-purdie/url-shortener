@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 8080
 
-CMD exec uvicorn app.api:app --host 0.0.0.0 --workers 1
+CMD exec uvicorn app.api:app --host 0.0.0.0 --port $PORT --workers 1
