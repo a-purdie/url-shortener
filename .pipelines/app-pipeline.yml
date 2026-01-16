@@ -59,4 +59,5 @@ stages:
               gcloud auth activate-service-account --key-file=$(Agent.TempDirectory)/gcp-key.json
               gcloud run deploy url-shortener \
                 --image $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest \
-                --region $(region)
+                --region $(region) \
+                --service-account cloudrun@$(project_id).iam.gserviceaccount.com

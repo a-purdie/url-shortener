@@ -31,6 +31,7 @@ resource "google_cloud_run_v2_service" "default" {
   ingress             = "INGRESS_TRAFFIC_ALL"
 
   template {
+    service_account = google_service_account.cloud_run_sa.email
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.repo.repository_id}/url-shortener:latest"
     }
@@ -72,14 +73,20 @@ resource "google_service_account" "app_pipeline_sa" {
 
 resource "google_project_iam_member" "cloud_run_developer" {
   project = var.project_id
-  role = "roles/run.sourceDeveloper"
-  member = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
+  role    = "roles/run.developer"
+  member  = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
 }
 
 resource "google_project_iam_member" "artifact_registry_writer" {
   project = var.project_id
   role    = "roles/artifactregistry.writer"
   member  = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
+}
+
+resource "google_service_account_iam_member" "app_pipeline_act_as_cloud_run" {
+  service_account_id = google_service_account.cloud_run_sa.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.app_pipeline_sa.email}"
 }
 
 # Creates a service account for the infrastructure pipeline that's 
