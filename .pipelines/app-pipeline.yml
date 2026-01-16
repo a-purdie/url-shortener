@@ -38,11 +38,13 @@ stages:
             env:
               GOOGLE_APPLICATION_CREDENTIALS: $(Agent.TempDirectory)/gcp-key.json
           - script: |
-              docker build .
+              docker build -t $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest .
               docker push $(region)-docker.pkg.dev/$(project_id)/$(docker_repo)/url-shortener:latest
             workingDirectory: '$(System.DefaultWorkingDirectory)'
             displayName: BuildAndPush
       - job: DeployToCloudRun
+        dependsOn: 
+          - AuthenticateBuildAndPush
         pool:
           name: DEFAULT
           demands:
