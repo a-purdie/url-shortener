@@ -6,6 +6,12 @@ import string
 import secrets
 import os
 
+if os.environ.get("ENV") == "local":
+    os.environ["FIRESTORE_EMULATOR_HOST"] = "localhost:8080"
+    db = firestore.Client(project="demo-project")
+else:
+    db = firestore.Client()
+
 class LongURL(BaseModel):
     url: str
 
@@ -14,7 +20,6 @@ alphabet = string.ascii_letters + string.digits
 def generate_short_url():
     return ''.join(secrets.choice(alphabet) for i in range(8))
 
-db = firestore.Client()
 app = FastAPI()
 
 @app.post("/")
