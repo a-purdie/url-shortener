@@ -24,7 +24,7 @@ resource "google_artifact_registry_repository" "repo" {
 }
 
 # TODO: configure Cloud Run.
-resource "google_cloud_run_v2_service" "default" {
+resource "google_cloud_run_v2_service" "run" {
   name                = "cloudrun-service"
   location            = var.region
   deletion_protection = false
@@ -41,7 +41,7 @@ resource "google_cloud_run_v2_service" "default" {
 # Creates a Firestore instance for storing the URL mappings
 resource "google_firestore_database" "database" {
   project     = var.project_id
-  name        = "(default)"
+  name        = "url_map"
   location_id = var.region
   type        = "FIRESTORE_NATIVE"
 }

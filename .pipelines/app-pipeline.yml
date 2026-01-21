@@ -3,22 +3,16 @@ trigger:
     include: 
       - main
   paths:
-    exclude:
-      - /terraform/*
-      - /pipelines/*
-      - .dockerignore
-      - .firebaserc
-      - .gitignore
-      - Dockerfile
-      - firebase.json
-      - README.md
+    include:
+      - requirements.txt
+      - /app/*
 
 variables:
   - group: gcp_service_account_keys
   - group: gcp_project_variables
 
 stages:
-  - stage: Authenticate
+  - stage: AuthenticateBuildPushAndDeploy
     jobs:
       - job: AuthenticateBuildAndPush
         pool:
