@@ -69,3 +69,7 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+
+**.terraform.lock.hcl**
+terraform/.terraform/*
